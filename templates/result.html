@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result | HealthPredict AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #172b4d;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(15,35,75,.06);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            background: #e9efff;
+            color: #315efb;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+
+        .logo h2 { font-size: 18px; }
+        .logo p { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+
+        .back-link {
+            text-decoration: none;
+            color: #315efb;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 38px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .page-heading span {
+            color: #315efb;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            margin: 9px 0;
+        }
+
+        .page-heading p {
+            color: #8492a6;
+            font-size: 13px;
+        }
+
+        .result-card {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 6px 25px rgba(25,45,85,.05);
+        }
+
+        .result-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            border-radius: 16px;
+            background: #e9efff;
+            color: #315efb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 29px;
+        }
+
+        .result-intro {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .result-intro h2 {
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        .result-intro p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .prediction-box {
+            background: linear-gradient(120deg,#f3f6ff,#edf2ff);
+            border: 1px solid #e0e9ff;
+            border-radius: 13px;
+            text-align: center;
+            padding: 24px 15px;
+            margin-bottom: 17px;
+        }
+
+        .small-heading {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8492a6;
+            letter-spacing: .7px;
+        }
+
+        .prediction {
+            font-size: 36px;
+            font-weight: 800;
+            color: #315efb;
+            margin: 12px 0 7px;
+        }
+
+        .prediction-description {
+            color: #8492a6;
+            font-size: 11px;
+        }
+
+        .probability-box,
+        .chart-card {
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 18px;
+            background: white;
+        }
+
+        .probability-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .probability-top h3 {
+            font-size: 13px;
+        }
+
+        .probability {
+            color: #159b69;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e9eef5;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            display: block;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg,#20b486,#159b69);
+            border-radius: 20px;
+            transition: width .6s ease;
+        }
+
+        .probability-note {
+            font-size: 10px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-top: 11px;
+        }
+
+        /* Probability Chart */
+
+        .chart-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .chart-description {
+            font-size: 11px;
+            color: #8492a6;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 320px;
+            margin: auto;
+        }
+
+        .chart-error {
+            display: none;
+            color: #b91c1c;
+            font-size: 12px;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .risk-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 18px 21px;
+            margin-bottom: 22px;
+        }
+
+        .risk-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .risk {
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .Low { background: #dcfce7; color: #166534; }
+        .Medium { background: #fef3c7; color: #92400e; }
+        .High { background: #fee2e2; color: #991b1b; }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            transition: .2s;
+        }
+
+        .primary-btn {
+            background: #315efb;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #2049d8;
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .secondary-btn:hover { background: #e2e8f0; }
+
+        .disclaimer {
+            max-width: 750px;
+            margin: 20px auto 0;
+            padding: 15px 19px;
+            background: #fff9e9;
+            border: 1px solid #f4e6bb;
+            border-radius: 10px;
+            color: #80631e;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .disclaimer strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 23px;
+            margin-top: 35px;
+            background: white;
+            border-top: 1px solid #e8edf5;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        @media(max-width:600px) {
+            header { padding: 15px 5%; }
+            .container { margin: 25px auto; padding: 0 13px; }
+            .result-card { padding: 23px 17px; }
+            .page-heading h1 { font-size: 23px; }
+            .probability-top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .buttons { flex-direction: column; }
+            .risk-box {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .chart-container { height: 280px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">✚</div>
+        <div>
+            <h2>HealthPredict AI</h2>
+            <p>Healthcare Analytics Platform</p>
+        </div>
+    </div>
+    <a href="/" class="back-link">← Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <span>MODEL ANALYSIS</span>
+        <h1>Prediction Result</h1>
+        <p>Your patient analysis has been completed.</p>
+    </div>
+
+    <div class="result-card">
+
+        <div class="result-intro">
+            <div class="result-icon">✓</div>
+            <h2>Prediction Generated Successfully</h2>
+            <p>Results from the trained XGBoost model</p>
+        </div>
+
+        <!-- Predicted Category -->
+
+        <div class="prediction-box">
+            <div class="small-heading">
+                PREDICTED READMISSION CATEGORY
+            </div>
+
+            <div class="prediction">{{ prediction }}</div>
+
+            <div class="prediction-description">
+                Model-predicted historical readmission category
+            </div>
+        </div>
+
+        <!-- >30 Probability -->
+
+        <div class="probability-box">
+            <div class="probability-top">
+                <h3>&gt;30 Readmission Class Probability</h3>
+                <div class="probability">{{ probability }}%</div>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill"
+                    id="probabilityBar"
+                    data-probability="{{ probability }}">
+                </div>
+            </div>
+
+            <p class="probability-note">
+                This is the model-estimated probability for the &gt;30
+                readmission category. It is not the combined probability
+                of all readmission categories.
+            </p>
+        </div>
+
+        <!-- Three-Class Probability Chart -->
+
+        <div class="chart-card">
+            <h3>Readmission Probability Analysis</h3>
+
+            <p class="chart-description">
+                Model-estimated probability distribution across all
+                three readmission categories.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="predictionChart"></canvas>
+            </div>
+
+            <p id="chartError" class="chart-error">
+                Chart could not be loaded. Please check your internet
+                connection and refresh the page.
+            </p>
+        </div>
+
+        <!-- Risk Level -->
+
+        <div class="risk-box">
+            <div class="risk-title">
+                Project-Defined Risk Level
+            </div>
+
+            <div class="risk {{ risk_level }}">
+                {{ risk_level }} Risk
+            </div>
+        </div>
+
+        <!-- Navigation -->
+
+        <div class="buttons">
+            <a href="/single-prediction" class="btn primary-btn">
+                + New Prediction
+            </a>
+
+            <a href="/" class="btn secondary-btn">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+
+    <div class="disclaimer">
+        <strong>Academic Project Disclaimer</strong>
+        This application is developed for educational purposes using
+        historical hospital data. Predictions are model estimates and
+        are not clinically validated medical assessments or medical advice.
+        They must not be used for clinical decision-making.
+    </div>
+
+</main>
+
+<footer>
+    HealthPredict AI | Hospital Readmission Prediction System
+    <br><br>
+    Academic AI & Machine Learning Project
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Single probability progress bar
+    const progressBar = document.getElementById("probabilityBar");
+
+    if (progressBar) {
+        const probability = parseFloat(
+            progressBar.getAttribute("data-probability")
+        );
+
+        if (Number.isFinite(probability)) {
+            progressBar.style.width =
+                Math.min(100, Math.max(0, probability)) + "%";
+        }
+    }
+
+    // Three-class doughnut chart
+    const canvas = document.getElementById("predictionChart");
+    const chartError = document.getElementById("chartError");
+
+    const chartLabels = {{ chart_labels | tojson }};
+    const chartValues = {{ chart_values | tojson }};
+
+    if (typeof Chart === "undefined") {
+        chartError.style.display = "block";
+        return;
+    }
+
+    if (!canvas || !Array.isArray(chartValues) ||
+        chartValues.length !== 3) {
+        chartError.style.display = "block";
+        return;
+    }
+
+    new Chart(canvas, {
+        type: "doughnut",
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [{
+                data: chartValues,
+
+                backgroundColor: [
+                    "#10b981",
+                    "#f59e0b",
+                    "#3b82f6"
+                ],
+
+                borderColor: "#ffffff",
+                borderWidth: 3,
+                hoverOffset: 10
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        padding: 18,
+                        usePointStyle: true,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ": " +
+                                Number(context.raw).toFixed(2) + "%";
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.log
+
+# Environment secrets
+.env
+.env.*
+
+# IDE files
+.vscode/
+
+# Temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Generated batch prediction files
+outputs/batch_predictions_*.csv

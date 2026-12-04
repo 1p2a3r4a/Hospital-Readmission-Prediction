@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Prediction | Hospital Readmission System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0f172a;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .brand span {
+            color: #38bdf8;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 55px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .upload-card {
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+        }
+
+        .upload-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            background: #e0f2fe;
+            color: #0284c7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+        }
+
+        .upload-card h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #93c5fd;
+            background: #f8fafc;
+            padding: 35px 20px;
+            border-radius: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .upload-area label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #334155;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .file-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        .info-card {
+            background: #eff6ff;
+            border-left: 4px solid #0284c7;
+            padding: 18px;
+            margin-top: 25px;
+            border-radius: 8px;
+        }
+
+        .info-card h3 {
+            color: #1e40af;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links a {
+                margin: 0 8px;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+            .upload-card {
+                padding: 25px 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="brand">Hospital <span>Readmission</span></div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/single-prediction">Single Prediction</a>
+            <a href="/reports">Reports</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Batch Readmission Prediction</h1>
+            <p>Upload patient records and predict readmission for multiple patients.</p>
+        </div>
+
+        <div class="upload-card">
+
+            <div class="upload-icon">↑</div>
+
+            <h2>Upload Patient Dataset</h2>
+
+            <p class="description">
+                Select your patient CSV file to start batch prediction.
+            </p>
+
+            <form action="/batch-prediction"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <div class="upload-area">
+
+                    <label for="patient-file">
+                        Choose Patient CSV File
+                    </label>
+
+                    <input
+                        type="file"
+                        id="patient-file"
+                        name="file"
+                        accept=".csv"
+                        required
+                    >
+
+                    <p class="file-note">
+                        Supported format: CSV files only
+                    </p>
+
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    Run Batch Prediction
+                </button>
+
+            </form>
+
+            <div class="info-card">
+                <h3>Important Information</h3>
+                <p>
+                    • Upload a CSV file containing the required patient input columns.<br>
+                    • Make sure the dataset follows the expected input format.<br>
+                    • The system will process the uploaded records and generate predictions.<br>
+                    • This project is for academic and research purposes only.
+                </p>
+            </div>
+
+            <a href="/" class="back-link">← Back to Home</a>
+
+        </div>
+
+    </main>
+
+    <footer>
+        Hospital Readmission Prediction System | Academic Project
+    </footer>
+
+</body>
+</html>

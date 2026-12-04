@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Readmission Prediction | HealthPredict AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #172b4d;
+        }
+
+        /* Header */
+
+        header {
+            background: #ffffff;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(15, 35, 75, 0.06);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            background: #e9efff;
+            color: #315efb;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo h2 {
+            font-size: 18px;
+        }
+
+        .logo p {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #315efb;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #173fc5;
+        }
+
+        /* Main Container */
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        /* Page Heading */
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading span {
+            color: #315efb;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            margin: 10px 0;
+        }
+
+        .page-heading p {
+            color: #8492a6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Form Container */
+
+        .form-container {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 17px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 5px 25px rgba(25, 45, 85, 0.05);
+        }
+
+        /* Sections */
+
+        .section {
+            margin-bottom: 38px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 23px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .section-number {
+            width: 38px;
+            height: 38px;
+            background: #e9efff;
+            color: #315efb;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .section-header h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        /* Input Grid */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 21px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 9px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 43px;
+            padding: 0 12px;
+            background: #fbfcff;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            outline: none;
+            color: #334155;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #315efb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(49, 94, 251, 0.09);
+        }
+
+        input:hover,
+        select:hover {
+            border-color: #a9bce8;
+        }
+
+        /* Medication Section */
+
+        .medication-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        /* Submit Area */
+
+        .submit-area {
+            border-top: 1px solid #e8edf5;
+            padding-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .submit-note {
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .submit-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 21px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cancel-btn {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+        }
+
+        .cancel-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .predict-btn {
+            background: #315efb;
+            color: white;
+            border: none;
+        }
+
+        .predict-btn:hover {
+            background: #2049d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(49, 94, 251, 0.2);
+        }
+
+        /* Disclaimer */
+
+        .disclaimer {
+            margin-top: 22px;
+            padding: 16px 20px;
+            background: #fff9e9;
+            border: 1px solid #f4e6bb;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #80631e;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 35px;
+            background: white;
+            border-top: 1px solid #e8edf5;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* Responsive */
+
+        @media(max-width: 900px) {
+            .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .medication-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 16px 5%;
+            }
+
+            .container {
+                padding: 0 13px;
+                margin: 25px auto;
+            }
+
+            .form-container {
+                padding: 20px 16px;
+            }
+
+            .page-heading h1 {
+                font-size: 22px;
+            }
+
+            .form-grid,
+            .medication-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .submit-area {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .submit-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">✚</div>
+        <div>
+            <h2>HealthPredict AI</h2>
+            <p>Healthcare Analytics Platform</p>
+        </div>
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <span>PATIENT ANALYSIS</span>
+        <h1>Single Patient Prediction</h1>
+        <p>
+            Enter the patient's historical hospital information below.
+            The trained machine learning model will generate a predicted
+            readmission category.
+        </p>
+    </div>
+
+    <div class="form-container">
+
+        <form action="/predict" method="POST">
+
+            <!-- SECTION 1 -->
+
+            <div class="section">
+
+                <div class="section-header">
+                    <div class="section-number">01</div>
+                    <div>
+                        <h3>Patient Information</h3>
+                        <p>Basic demographic and hospital admission details</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Race</label>
+                        <select name="race">
+                            <option>Caucasian</option>
+                            <option>AfricanAmerican</option>
+                            <option>Hispanic</option>
+                            <option>Asian</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender">
+                            <option>Female</option>
+                            <option>Male</option>
+                            <option>Unknown/Invalid</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Age Group</label>
+                        <select name="age">
+                            <option>[0-10)</option>
+                            <option>[10-20)</option>
+                            <option>[20-30)</option>
+                            <option>[30-40)</option>
+                            <option>[40-50)</option>
+                            <option>[50-60)</option>
+                            <option>[60-70)</option>
+                            <option>[70-80)</option>
+                            <option>[80-90)</option>
+                            <option>[90-100)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Admission Type ID</label>
+                        <input type="number" name="admission_type_id" min="1" max="8" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Discharge Disposition ID</label>
+                        <input type="number" name="discharge_disposition_id" min="1" max="30" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Admission Source ID</label>
+                        <input type="number" name="admission_source_id" min="1" max="25" value="7">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time in Hospital (Days)</label>
+                        <input type="number" name="time_in_hospital" min="1" max="14" value="3">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Payer Code</label>
+                        <input type="text" name="payer_code" value="MC">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Medical Specialty</label>
+                        <input type="text" name="medical_specialty" value="InternalMedicine">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+
+            <div class="section">
+
+                <div class="section-header">
+                    <div class="section-number">02</div>
+                    <div>
+                        <h3>Procedures and Hospital Visits</h3>
+                        <p>Patient procedures, medications and previous visits</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Lab Procedures</label>
+                        <input type="number" name="num_lab_procedures" value="40">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Procedures</label>
+                        <input type="number" name="num_procedures" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Medications</label>
+                        <input type="number" name="num_medications" value="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Outpatient Visits</label>
+                        <input type="number" name="number_outpatient" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Emergency Visits</label>
+                        <input type="number" name="number_emergency" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Inpatient Visits</label>
+                        <input type="number" name="number_inpatient" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Diagnoses</label>
+                        <input type="number" name="number_diagnoses" value="5">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+
+            <div class="section">
+
+                <div class="section-header">
+                    <div class="section-number">03</div>
+                    <div>
+                        <h3>Diagnosis Information</h3>
+                        <p>Diagnosis codes and laboratory test results</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Primary Diagnosis</label>
+                        <input type="text" name="diag_1" value="250.83">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Secondary Diagnosis</label>
+                        <input type="text" name="diag_2" value="276">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Diagnosis</label>
+                        <input type="text" name="diag_3" value="250.83">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Maximum Glucose Serum</label>
+                        <select name="max_glu_serum">
+                            <option>None</option>
+                            <option>Norm</option>
+                            <option>>200</option>
+                            <option>>300</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>HbA1c Result</label>
+                        <select name="A1Cresult">
+                            <option>None</option>
+                            <option>Norm</option>
+                            <option>>7</option>
+                            <option>>8</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+
+            <div class="section">
+
+                <div class="section-header">
+                    <div class="section-number">04</div>
+                    <div>
+                        <h3>Medication Information</h3>
+                        <p>Diabetes medication status and treatment changes</p>
+                    </div>
+                </div>
+
+                <div class="medication-grid">
+
+                    {% for med in [
+                        'metformin', 'repaglinide', 'nateglinide',
+                        'chlorpropamide', 'glimepiride', 'acetohexamide',
+                        'glipizide', 'glyburide', 'tolbutamide',
+                        'pioglitazone', 'rosiglitazone', 'acarbose',
+                        'miglitol', 'troglitazone', 'tolazamide',
+                        'examide', 'citoglipton', 'insulin',
+                        'glyburide-metformin', 'glipizide-metformin',
+                        'glimepiride-pioglitazone',
+                        'metformin-rosiglitazone',
+                        'metformin-pioglitazone'
+                    ] %}
+
+                    <div class="form-group">
+                        <label>{{ med }}</label>
+                        <select name="{{ med }}">
+                            <option>No</option>
+                            <option>Steady</option>
+                            <option>Up</option>
+                            <option>Down</option>
+                        </select>
+                    </div>
+
+                    {% endfor %}
+
+                    <div class="form-group">
+                        <label>Medication Change</label>
+                        <select name="change">
+                            <option>No</option>
+                            <option>Ch</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Diabetes Medication</label>
+                        <select name="diabetesMed">
+                            <option>No</option>
+                            <option>Yes</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+
+            <div class="submit-area">
+
+                <div class="submit-note">
+                    Please review the entered information before submitting.
+                    <br>
+                    The model output is for academic use only.
+                </div>
+
+                <div class="submit-buttons">
+
+                    <a href="/" class="btn cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn predict-btn">
+                        ✦ Predict Readmission
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+
+    <div class="disclaimer">
+        <strong>Academic Project Disclaimer</strong>
+        This model predicts historical readmission categories (NO, >30,
+        or <30) based on learned patterns in the dataset. It is not a
+        clinically validated risk assessment tool and must not be used
+        for medical decision-making.
+    </div>
+
+</main>
+
+<footer>
+    HealthPredict AI | Hospital Readmission Prediction System
+    <br><br>
+    Academic AI & Machine Learning Project
+</footer>
+
+</body>
+</html>

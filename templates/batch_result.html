@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Batch Prediction Results</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background: #f4f6f9;
+        }
+
+        h1 {
+            color: #1e3a8a;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Batch Prediction Results</h1>
+
+    <h3>Total Patients: {{ total }}</h3>
+
+    {{ tables | safe }}
+
+    <a href="/batch-upload">Upload Another CSV</a>
+
+    <a href="/">Back to Home</a>
+    <a href="{{ download_url }}">Download Results CSV</a>
+
+</body>
+</html>

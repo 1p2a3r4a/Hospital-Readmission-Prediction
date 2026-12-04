@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction Reports | Hospital Readmission System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0f172a;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .brand span {
+            color: #38bdf8;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            color: #0f172a;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 32px;
+            color: #0f172a;
+        }
+
+        .card.total {
+            border-top: 4px solid #2563eb;
+        }
+
+        .card.no {
+            border-top: 4px solid #16a34a;
+        }
+
+        .card.gt30 {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .card.lt30 {
+            border-top: 4px solid #ef4444;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .chart-container h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .chart-area {
+            position: relative;
+            max-width: 420px;
+            height: 320px;
+            margin: auto;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .download-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .home-btn {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .home-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .note {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 16px 5%;
+            }
+
+            .nav-links a {
+                margin: 0 7px;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                padding: 20px 12px;
+            }
+
+            .chart-area {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            Hospital <span>Readmission</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/single-prediction">Single Prediction</a>
+            <a href="/batch-upload">Batch Prediction</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Prediction Reports</h1>
+            <p>Overview of patient readmission predictions generated by the system.</p>
+        </div>
+
+        <div class="dashboard">
+
+            <div class="card total">
+                <p>Total Patients</p>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="card no">
+                <p>Predicted NO</p>
+                <h2>{{ no_count }}</h2>
+            </div>
+
+            <div class="card gt30">
+                <p>Predicted &gt;30</p>
+                <h2>{{ gt30_count }}</h2>
+            </div>
+
+            <div class="card lt30">
+                <p>Predicted &lt;30</p>
+                <h2>{{ lt30_count }}</h2>
+            </div>
+
+        </div>
+
+        <section class="chart-container">
+
+            <h2>Prediction Distribution</h2>
+
+            <div class="chart-area">
+                <canvas id="predictionChart"></canvas>
+            </div>
+
+        </section>
+
+        <div class="actions">
+
+            <a href="/download-report" class="btn download-btn">
+                Download PDF Report
+            </a>
+
+            <a href="/" class="btn home-btn">
+                ← Back to Home
+            </a>
+
+        </div>
+
+        <p class="note">
+            Hospital Readmission Prediction System<br>
+            Academic and research project – predictions are not medical diagnoses.
+        </p>
+
+    </main>
+
+    <footer>
+        Hospital Readmission Prediction System
+    </footer>
+
+    <script>
+        const noCount = Number({{ no_count | tojson }});
+        const gt30Count = Number({{ gt30_count | tojson }});
+        const lt30Count = Number({{ lt30_count | tojson }});
+
+        const chartCanvas = document.getElementById("predictionChart");
+
+        new Chart(chartCanvas, {
+            type: "pie",
+
+            data: {
+                labels: ["NO", ">30", "<30"],
+
+                datasets: [{
+                    data: [
+                        noCount,
+                        gt30Count,
+                        lt30Count
+                    ],
+
+                    backgroundColor: [
+                        "#16a34a",
+                        "#f59e0b",
+                        "#ef4444"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 3
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        enabled: true
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthPredict AI | Hospital Readmission Prediction</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1746b3;
+            --navy: #101d3a;
+            --text: #172b4d;
+            --muted: #718096;
+            --background: #f5f7fc;
+            --border: #e7ecf5;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+
+        header {
+            background: rgba(255,255,255,0.95);
+            padding: 17px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #2563eb, #7048e8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            box-shadow: 0 5px 15px rgba(37,99,235,0.25);
+        }
+
+        .logo h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .logo p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 1px;
+        }
+
+        /* Main */
+
+        .container {
+            max-width: 1200px;
+            margin: 42px auto;
+            padding: 0 25px;
+        }
+
+        /* Hero */
+
+        .hero {
+            background:
+                radial-gradient(circle at 90% 20%, rgba(100,150,255,0.25), transparent 30%),
+                linear-gradient(120deg, #101e40, #1746a3 65%, #2865d8);
+            border-radius: 23px;
+            padding: 58px 55px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 42px;
+            box-shadow: 0 15px 40px rgba(25,65,145,0.16);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 50%;
+            right: -100px;
+            top: -120px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: 20px;
+            bottom: -160px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.18);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.25;
+            margin-bottom: 18px;
+            font-weight: 800;
+        }
+
+        .hero p {
+            color: #dbe7ff;
+            font-size: 14px;
+            line-height: 1.9;
+            max-width: 650px;
+        }
+
+        .hero-bottom {
+            margin-top: 27px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .hero-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.10);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 11px;
+            color: #e4edff;
+        }
+
+        /* Section heading */
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Feature cards */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            box-shadow: 0 5px 22px rgba(20,45,90,0.035);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 285px;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 32px rgba(20,45,90,0.10);
+        }
+
+        .card-icon {
+            width: 57px;
+            height: 57px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            margin-bottom: 23px;
+        }
+
+        .blue {
+            background: #e9f0ff;
+        }
+
+        .purple {
+            background: #f0eaff;
+        }
+
+        .green {
+            background: #e5f8ef;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: fit-content;
+            padding: 12px 18px;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .purple-btn {
+            background: #7551d6;
+        }
+
+        .purple-btn:hover {
+            background: #5e3db7;
+        }
+
+        .green-btn {
+            background: #159b69;
+        }
+
+        .green-btn:hover {
+            background: #107d55;
+        }
+
+        /* Information section */
+
+        .info-section {
+            margin-top: 35px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 23px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .info-symbol {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        /* Disclaimer */
+
+        .disclaimer {
+            margin-top: 28px;
+            background: #fff9e9;
+            border: 1px solid #f1e4bd;
+            padding: 19px 22px;
+            border-radius: 13px;
+            color: #80631e;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .disclaimer strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        /* Footer */
+
+        footer {
+            margin-top: 55px;
+            padding: 25px 15px;
+            text-align: center;
+            color: #8492a6;
+            font-size: 11px;
+            border-top: 1px solid var(--border);
+            background: white;
+            line-height: 1.9;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 850px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 14px 5%;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .container {
+                margin: 25px auto;
+                padding: 0 16px;
+            }
+
+            .hero {
+                padding: 38px 25px;
+                border-radius: 17px;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                min-height: auto;
+            }
+
+            .hero-info {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">✚</div>
+        <div>
+            <h2>HealthPredict AI</h2>
+            <p>Healthcare Analytics Platform</p>
+        </div>
+    </div>
+
+    <div class="nav-label">
+        AI & MACHINE LEARNING PROJECT
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <div class="hero-tag">
+                ✦ AI-POWERED HEALTHCARE ANALYTICS
+            </div>
+
+            <h1>
+                Hospital Readmission<br>
+                Prediction System
+            </h1>
+
+            <p>
+                An intelligent machine learning application that analyses
+                historical hospital patient information and predicts
+                readmission categories using a trained XGBoost model.
+                Explore patient-level predictions, batch processing and
+                analytical reports through one platform.
+            </p>
+
+            <div class="hero-bottom">
+                <div class="hero-info">
+                    <span>✦</span>
+                    Machine Learning Powered
+                </div>
+
+                <div class="hero-info">
+                    <span>◈</span>
+                    Three-Class Prediction
+                </div>
+
+                <div class="hero-info">
+                    <span>✓</span>
+                    Interactive Dashboard
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Dashboard -->
+
+    <section class="section-heading">
+        <h2>Project Dashboard</h2>
+        <p>
+            Choose a feature below to access the hospital readmission
+            prediction system.
+        </p>
+    </section>
+
+    <section class="cards">
+
+        <!-- Single Prediction -->
+
+        <div class="card">
+
+            <div class="card-icon blue">
+                👤
+            </div>
+
+            <h3>Single Patient Prediction</h3>
+
+            <p>
+                Enter individual patient details and generate a
+                machine learning-based readmission category prediction.
+                View the predicted category and associated probability.
+            </p>
+
+            <a href="/single-prediction" class="btn">
+                Start Prediction <span>→</span>
+            </a>
+
+        </div>
+
+        <!-- Batch Prediction -->
+
+        <div class="card">
+
+            <div class="card-icon purple">
+                📊
+            </div>
+
+            <h3>Batch CSV Prediction</h3>
+
+            <p>
+                Upload a CSV dataset containing multiple patient records
+                and generate predictions for all records at once.
+                Download the processed prediction results.
+            </p>
+
+            <a href="/batch-upload" class="btn purple-btn">
+                Upload CSV <span>→</span>
+            </a>
+
+        </div>
+
+        <!-- Reports -->
+
+        <div class="card">
+
+            <div class="card-icon green">
+                📈
+            </div>
+
+            <h3>Prediction Reports</h3>
+
+            <p>
+                Explore prediction summaries, category distributions,
+                patient-wise results and downloadable PDF reports.
+            </p>
+
+            <a href="/reports" class="btn green-btn">
+                View Reports <span>→</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Additional Information -->
+
+    <section class="info-section">
+
+        <div class="info-card">
+            <div class="info-symbol">🧠</div>
+            <h3>Intelligent Prediction</h3>
+            <p>
+                The system uses a trained XGBoost machine learning model
+                to classify patient readmission outcomes into three
+                categories: NO, greater than 30 days and less than 30 days.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-symbol">📋</div>
+            <h3>Data-Driven Analysis</h3>
+            <p>
+                Patient information is processed through a consistent
+                preprocessing workflow before predictions and report
+                generation.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Disclaimer -->
+
+    <section class="disclaimer">
+        <strong>⚠ Academic Project Disclaimer</strong>
+
+        This application is developed for academic and educational
+        purposes. Predictions represent model-estimated historical
+        readmission categories and are not clinically validated
+        medical advice or a substitute for professional judgement.
+    </section>
+
+</main>
+
+<footer>
+    <strong>HealthPredict AI</strong><br>
+    Hospital Readmission Prediction System<br>
+    Developed as an AI & Machine Learning Academic Project
+</footer>
+
+</body>
+</html>
